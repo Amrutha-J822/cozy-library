@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { handle, type Store, type User } from '../netlify/lib/library.mts'
+import { handle, seedOnce, type Store, type User } from '../netlify/lib/library.mts'
 
 const OWNER = 'owner@example.com'
 const owner: User = { email: 'Owner@Example.com', confirmedAt: '2026-01-01' }
@@ -11,7 +11,7 @@ function setup() {
   const store: Store = { list: async () => [...m.keys()], get: async k => m.get(k) ?? null, set: async (k, v) => { m.set(k, v) }, remove: async k => { m.delete(k) } }
   const call = (method: string, path: string, user: User, body?: unknown, o: string | undefined = OWNER) =>
     handle(new Request('https://x.test/api/library' + path, { method, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }), user, o, store)
-  return { m, call }
+  return { m, call, store }
 }
 
 const strangers: [string, User, string | undefined][] = [
@@ -48,4 +48,15 @@ test('bad data is refused even from the owner', async () => {
     assert.equal((await call('PUT', '/links/b', owner, bad)).status, 400)
   for (const p of ['/links/../look', '/links/a%2Fb', '/links/', '/other']) assert.equal((await call('PUT', p, owner, link)).status === 200 && m.has('links/b'), false)
   assert.equal(m.has('links/b'), false)
+})
+
+test('a new library fills once, and deleted books stay deleted', async () => {
+  const { m, store, call } = setup()
+  const seed = JSON.stringify({ look: { hair: '#1b1315', skin: '#ffffff' }, links: [{ id: 's1', ...link }, { id: 'bad', ...link, url: 'javascript:1' }] })
+  await seedOnce(store, seed)
+  assert.ok(m.has('links/s1') && !m.has('links/bad'))
+  assert.deepEqual(m.get('look'), { hair: '#1b1315' })
+  await call('DELETE', '/links/s1', owner)
+  await seedOnce(store, seed)
+  assert.equal(m.has('links/s1'), false)
 })

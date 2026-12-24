@@ -31,6 +31,19 @@ function cleanLink(d: any) {
 const cleanLook = (d: any) =>
   Object.fromEntries(Object.entries(LOOK).filter(([k, ok]) => typeof d?.[k] === 'string' && ok.test(d[k])).map(([k]) => [k, d[k]]))
 
+/** Fills a brand new library once from saved JSON: { look, links: [{ id, ...link }] }. Deleted books stay deleted. */
+export async function seedOnce(store: Store, seed?: string) {
+  if (!seed || (await store.get('seeded'))) return
+  let data: any
+  try { data = JSON.parse(seed) } catch { return }
+  for (const { id, ...rest } of Array.isArray(data.links) ? data.links : []) {
+    const link = cleanLink(rest)
+    if (link && /^[A-Za-z0-9_-]{1,64}$/.test(id) && !(await store.get('links/' + id))) await store.set('links/' + id, link)
+  }
+  if (data.look && !(await store.get('look'))) await store.set('look', cleanLook(data.look))
+  await store.set('seeded', { at: Date.now() })
+}
+
 export async function handle(req: Request, user: User, owner: string | undefined, store: Store): Promise<Response> {
   const mine = isOwner(user, owner)
   const path = new URL(req.url).pathname.replace(/^\/api\/library\/?/, '')

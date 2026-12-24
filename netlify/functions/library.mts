@@ -1,7 +1,7 @@
 import type { Config } from '@netlify/functions'
 import { getStore } from '@netlify/blobs'
 import { getUser, verifyRequestOrigin } from '@netlify/identity'
-import { handle, type Store } from '../lib/library.mts'
+import { handle, seedOnce, type Store } from '../lib/library.mts'
 
 export default async (req: Request) => {
   if (req.method !== 'GET') {
@@ -14,6 +14,7 @@ export default async (req: Request) => {
     set: async (key, value) => { await blobs.setJSON(key, value) },
     remove: async key => { await blobs.delete(key) },
   }
+  if (req.method === 'GET') await seedOnce(store, Netlify.env.get('LIBRARY_SEED'))
   return handle(req, await getUser(), Netlify.env.get('OWNER_EMAIL'), store)
 }
 
