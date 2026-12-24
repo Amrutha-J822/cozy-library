@@ -1,0 +1,18 @@
+{
+  "name": "cozy-library",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/store.js --bundle --format=iife --minify --outfile=public/store.js",
+    "test": "node --experimental-strip-types --test test/library.test.mts"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15",
+    "@netlify/functions": "^7.1.1",
+    "@netlify/identity": "^2.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
