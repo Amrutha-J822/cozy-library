@@ -10,5 +10,5 @@ A 3D library for my learning resources. Each topic is a book, and each book hold
 
 - **Frontend:** JavaScript, Three.js, HTML, CSS
 - **Backend:** TypeScript, Netlify Functions, Netlify Blobs, Netlify Identity
-- **AI:** Built with AI-assisted coding
+- **AI:** Claude Code
 - **Deployment:** Netlify, GitHub
