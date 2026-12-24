@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { handle, seedOnce, type Store, type User } from '../netlify/lib/library.mts'
+import { handle, seedOnce, whoIs, isOwner, type Store, type User } from '../netlify/lib/library.mts'
 
 const OWNER = 'owner@example.com'
 const owner: User = { email: 'Owner@Example.com', confirmedAt: '2026-01-01' }
@@ -59,4 +59,19 @@ test('a new library fills once, and deleted books stay deleted', async () => {
   await call('DELETE', '/links/s1', owner)
   await seedOnce(store, seed)
   assert.equal(m.has('links/s1'), false)
+})
+
+test('the sign-in cookie is checked with Netlify Identity itself', async () => {
+  const seen: any[] = []
+  const identity = (async (url: URL, init: any) => {
+    seen.push([String(url), init.headers.Authorization])
+    return init.headers.Authorization === 'Bearer good.token' ? Response.json({ email: OWNER, confirmed_at: '2026-01-01' }) : new Response('', { status: 401 })
+  }) as unknown as typeof fetch
+  const ask = (cookie?: string) => whoIs(new Request('https://x.test/api/library', cookie ? { headers: { cookie } } : {}), 'http://site.test', identity)
+  assert.equal(isOwner(await ask('a=1; nf_jwt=good.token; b=2'), OWNER), true)
+  assert.deepEqual(seen[0], ['https://site.test/.netlify/identity/user', 'Bearer good.token'])
+  assert.equal(await ask('nf_jwt=forged'), null)
+  assert.equal(await ask('xnf_jwt=good.token'), null)
+  assert.equal(await ask(), null)
+  assert.equal(await whoIs(new Request('https://x.test', { headers: { cookie: 'nf_jwt=good.token' } }), 'http://site.test', (async () => { throw new Error('down') }) as any), null)
 })

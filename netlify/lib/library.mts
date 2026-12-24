@@ -9,6 +9,19 @@ export type Store = {
 
 const same = (a = '', b = '') => a.trim().toLowerCase() === b.trim().toLowerCase()
 
+/** Asks Netlify Identity who holds this sign-in cookie. Anything but a clear yes counts as signed out. */
+export async function whoIs(req: Request, site: string, ask: typeof fetch = fetch): Promise<User> {
+  const token = /(?:^|;\s*)nf_jwt=([^;]+)/.exec(req.headers.get('cookie') ?? '')?.[1]
+  if (!token) return null
+  try {
+    const url = new URL('/.netlify/identity/user', site.replace(/^http:/, 'https:'))
+    const r = await ask(url, { headers: { Authorization: 'Bearer ' + decodeURIComponent(token) }, signal: AbortSignal.timeout(5000) })
+    if (!r.ok) return null
+    const u: any = await r.json()
+    return { email: u.email, confirmedAt: u.confirmed_at || undefined }
+  } catch { return null }
+}
+
 /** Only one confirmed account counts, and with no owner set nobody can edit. */
 export const isOwner = (user: User, owner?: string) =>
   !!owner?.trim() && !!user?.confirmedAt && same(user.email, owner)

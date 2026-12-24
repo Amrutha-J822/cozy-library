@@ -1,5 +1,5 @@
 // Gives the page the same small database interface it has inside Claude, backed by /api/library.
-import { getSettings, getUser, handleAuthCallback, acceptInvite, updateUser, login, logout, oauthLogin, requestPasswordRecovery } from '@netlify/identity'
+import { getSettings, getUser, handleAuthCallback, acceptInvite, updateUser, login, logout, oauthLogin, requestPasswordRecovery, refreshSession } from '@netlify/identity'
 
 const watch = { links: [], look: [] }
 let state = { owner: false, look: null, links: [] }
@@ -16,7 +16,9 @@ async function load() {
 }
 async function send(path, method, data) {
   const url = '/api/library/' + (path === 'settings/look' ? 'look' : path)
-  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: data && JSON.stringify(data) })
+  const go = () => fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: data && JSON.stringify(data) })
+  let r = await go()
+  if (r.status === 401) { await refreshSession().catch(() => {}); r = await go() } // the sign-in may have aged out
   if (!r.ok) throw new Error('save failed')
   await load()
 }
@@ -40,6 +42,7 @@ window.libraryStore = {
       if (r?.type === 'invite') { token = r.token; step = 'password' }
       if (r?.type === 'recovery') step = 'password'
     } catch { step = 'expired' }
+    await getUser().then(u => u && refreshSession()).catch(() => {})
     await load()
     return { db, step }
   },
