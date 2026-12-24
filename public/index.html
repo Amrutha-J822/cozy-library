@@ -42,6 +42,8 @@ footer>*{pointer-events:auto}
 #shelf{display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px}
 #shelf button{flex:none;border-left:8px solid var(--c);border-radius:6px 12px 12px 6px}
 #shelf span{font-weight:600;color:var(--soft);margin-left:6px}
+/* the 3D shelf is the way to the books; these buttons show only for keyboard users, or if the 3D room can't load */
+.in3d #shelf button:not(:focus-visible){position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
 #now{margin:0;font-weight:700}
 #do{display:flex;align-items:center;gap:14px;flex:none;padding-bottom:4px}
 #tip{position:fixed;left:0;top:0;padding:4px 10px;border-radius:9px;background:var(--paper);color:var(--ink);font-weight:700;pointer-events:none;z-index:2;white-space:nowrap}
@@ -586,7 +588,7 @@ function build(){
   document.fonts?.load('700 40px "Baloo 2"').then(()=>stock(shown)).catch(()=>{});
   return{stock,dress,pull:n=>{pulled=n&&books().find(b=>key(b.name)===key(n))?.name;need=true}};
 }
-try{room=build()}catch(e){console.error(e);$('room').hidden=true;$('now').textContent='The 3D room could not load here. Your books still open below.'}
+try{room=build();document.body.classList.add('in3d')}catch(e){console.error(e);$('room').hidden=true;$('now').textContent='The 3D room could not load here. Your books still open below.'}
 draw();
 
 /* ---------- connect ---------- */
