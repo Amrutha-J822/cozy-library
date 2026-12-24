@@ -1,26 +1,14 @@
 # My cozy library
 
-An interactive 3D library for learning resources, built with Three.js, Netlify Functions and Netlify Blobs.
+A 3D library for my learning resources. Each topic is a book, and each book holds its links.
 
-- Each topic is a book on the rack. Open one to see its links, tick them off, edit them or delete the book.
-- A character codes, reads and takes coffee breaks at the table.
-- A black cat naps, chases its ball, eats twice a day and plays when asked.
+[![My cozy library](docs/library.jpg)](https://amrutha-junnuri.netlify.app)
 
-## Who can edit
+**Live:** https://amrutha-junnuri.netlify.app
 
-Anyone can look around. Only the owner can add, edit or delete, and the server checks this on every change (`netlify/lib/library.mts`). Visitors never receive private notes or progress.
+## Tech stack
 
-## Setting it up on Netlify
-
-1. Import this repo in Netlify. The build settings are already in `netlify.toml`.
-2. Add an environment variable `OWNER_EMAIL` with the owner's email, then redeploy. Until it is set, nobody can edit.
-3. Enable Identity, set registration to **Invite only**, and invite that same email.
-4. Open the invite link and choose a password.
-
-## Development
-
-`npm install`, `npm test` and `npm run build`. Needs Node 22. Sign-in only works on a deployed site.
-
-## Credits
-
-Designed and directed by Amrutha Junnuri, with code written by Claude.
+- **Frontend:** JavaScript, Three.js, HTML, CSS
+- **Backend:** TypeScript, Netlify Functions, Netlify Blobs, Netlify Identity
+- **AI:** Built with AI-assisted coding
+- **Deployment:** Netlify, GitHub
